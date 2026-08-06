@@ -1,5 +1,7 @@
 # 🧡 Cloudflare Vibe SDK
 
+> **Nextside fork pin:** this distribution is deployed from `nextside/pinned-v1.5.0` at upstream `cloudflare/vibesdk` tag `v1.5.0` (`a32cb759676f91bc96b19ae32974aa0a148651ae`). Do not deploy the moving `main` branch; update this pin only through a dedicated W2.1 maintenance change.
+
 > **An open source full-stack AI webapp generator** – Deploy your own instance of Cloudflare VibeSDK, an AI vibe coding platform that you can run and customize yourself.
 
 <div align="center">
