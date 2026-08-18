@@ -152,6 +152,21 @@ export class CodingAgentController extends BaseController {
                 }));
             }
 
+            const createdAt = new Date();
+            await new AppService(env).createApp({
+                id: agentId,
+                userId: user.id,
+                sessionToken: null,
+                title: query.substring(0, 100),
+                originalPrompt: query,
+                finalPrompt: query,
+                framework: (body.frameworks || defaultCodeGenArgs.frameworks || []).join(','),
+                visibility: 'private',
+                status: 'generating',
+                createdAt,
+                updatedAt: createdAt,
+            });
+
             writer.write({
                 message: 'Code generation started',
                 agentId: agentId,

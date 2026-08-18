@@ -351,9 +351,8 @@ export class CodeGeneratorAgent extends Agent<Env, AgentState> implements AgentI
     
     protected async saveToDatabase() {
         this.logger().info(`Saving agent ${this.getAgentId()} to database`);
-        // Save the app to database (authenticated users only)
         const appService = new AppService(this.env);
-        await appService.createApp({
+        const appData = {
             id: this.state.metadata.agentId,
             userId: this.state.metadata.userId,
             sessionToken: null,
@@ -362,11 +361,20 @@ export class CodeGeneratorAgent extends Agent<Env, AgentState> implements AgentI
             originalPrompt: this.state.query,
             finalPrompt: this.state.query,
             framework: this.state.blueprint.frameworks.join(','),
-            visibility: 'private',
-            status: 'generating',
-                createdAt: new Date(),
+            visibility: 'private' as const,
+            status: 'generating' as const,
+            createdAt: new Date(),
             updatedAt: new Date()
-            });
+        };
+        const ownership = await appService.checkAppOwnership(appData.id, appData.userId);
+        if (ownership.exists && !ownership.isOwner) {
+            throw new Error(`App ownership mismatch for agent ${appData.id}`);
+        }
+        if (ownership.exists) {
+            await appService.updateApp(appData.id, appData);
+        } else {
+            await appService.createApp(appData);
+        }
         this.logger().info(`App saved successfully to database for agent ${this.state.metadata.agentId}`, { 
             agentId: this.state.metadata.agentId, 
             userId: this.state.metadata.userId,
