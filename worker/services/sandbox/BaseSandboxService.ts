@@ -33,6 +33,7 @@ import {
 } from './sandboxTypes';
   
 import { createObjectLogger, StructuredLogger } from '../../logger';
+import { filterSelectableTemplates } from './templateCatalog';
 import { env } from 'cloudflare:workers'
 import { ZipExtractor } from './zipExtractor';
 import { FileTreeBuilder } from './fileTreeBuilder';
@@ -84,8 +85,7 @@ export abstract class BaseSandboxService {
             
             const templates = await response.json() as TemplateInfo[];
 
-            // For now, just filter out *next* templates
-            const filteredTemplates = templates.filter(t => !t.name.includes('next'));
+            const filteredTemplates = filterSelectableTemplates(templates);
 
             return {
                 success: true,
