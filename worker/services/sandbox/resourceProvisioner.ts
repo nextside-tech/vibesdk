@@ -4,6 +4,7 @@ import { env } from 'cloudflare:workers';
 export interface ResourceProvisionResult {
     success: boolean;
     resourceId?: string;
+    resourceName?: string;
     error?: string;
 }
 
@@ -103,7 +104,8 @@ export class ResourceProvisioner {
 
             return {
                 success: true,
-                resourceId: result.result.id
+                resourceId: result.result.id,
+                resourceName: result.result.title
             };
         } catch (error) {
             this.logger.error('Exception while creating KV namespace', error);
@@ -155,7 +157,8 @@ export class ResourceProvisioner {
 
             return {
                 success: true,
-                resourceId: result.result.uuid
+                resourceId: result.result.uuid,
+                resourceName: result.result.name
             };
         } catch (error) {
             this.logger.error('Exception while creating D1 database', error);

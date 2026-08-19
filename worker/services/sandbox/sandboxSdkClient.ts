@@ -737,6 +737,9 @@ export class SandboxSdkClient extends BaseSandboxService {
                         binding: placeholderInfo.binding
                     });
                     replacements[placeholderInfo.placeholder] = provisionResult.resourceId;
+                    if (placeholderInfo.placeholder === '{{D1_DATABASE_ID}}' && provisionResult.resourceName) {
+                        replacements['{{D1_DATABASE_NAME}}'] = provisionResult.resourceName;
+                    }
                 } else {
                     failed.push({
                         placeholder: placeholderInfo.placeholder,

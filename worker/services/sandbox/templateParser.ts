@@ -21,7 +21,7 @@ export class TemplateParser {
     
     private static readonly PLACEHOLDER_PATTERNS: Record<string, 'KV' | 'D1'> = {
         '{{KV_ID}}': 'KV',
-        '{{D1_ID}}': 'D1'
+        '{{D1_DATABASE_ID}}': 'D1'
     };
 
     constructor(logger: StructuredLogger) {
