@@ -12,6 +12,7 @@ import { BaseSandboxService } from 'worker/services/sandbox/BaseSandboxService';
 import { AgentState, CurrentDevState } from './core/state';
 import { CodeGeneratorAgent } from './core/codingAgent';
 import { BehaviorType, ProjectType } from './core/types';
+import { resolveRequestedTemplate } from './utils/templateSelectionRequest';
 
 type AgentStubProps = {
     behaviorType?: BehaviorType;
@@ -76,6 +77,7 @@ export async function getTemplateForQuery(
     inferenceContext: InferenceContext,
     query: string,
     projectType: ProjectType | 'auto',
+    requestedTemplate: string | undefined,
     images: ImageAttachment[] | undefined,
     logger: StructuredLogger,
 ) : Promise<{templateDetails: TemplateDetails, selection: TemplateSelection, projectType: ProjectType}> {
@@ -96,6 +98,41 @@ export async function getTemplateForQuery(
     const templatesResponse = await SandboxSdkClient.listTemplates();
     if (!templatesResponse || !templatesResponse.success) {
         throw new Error(`Failed to fetch templates from sandbox service, ${templatesResponse.error}`);
+    }
+
+    const explicitTemplate = resolveRequestedTemplate(requestedTemplate, templatesResponse.templates);
+    if (explicitTemplate === null) {
+        const scratch: TemplateDetails = createScratchTemplateDetails();
+        const selection: TemplateSelection = {
+            selectedTemplateName: null,
+            reasoning: 'Explicit scratch template requested',
+            useCase: 'General',
+            complexity: 'moderate',
+            styleSelection: 'Custom',
+            projectType: projectType === 'auto' ? 'app' : projectType,
+        };
+        return { templateDetails: scratch, selection, projectType: selection.projectType };
+    }
+    if (explicitTemplate) {
+        const templateDetailsResponse = await BaseSandboxService.getTemplateDetails(explicitTemplate.name);
+        if (!templateDetailsResponse.success || !templateDetailsResponse.templateDetails) {
+            logger.error('Failed to fetch requested template files', { templateDetailsResponse });
+            throw new Error('Failed to fetch requested template files');
+        }
+        const selection: TemplateSelection = {
+            selectedTemplateName: explicitTemplate.name,
+            reasoning: 'Explicit template requested by the client',
+            useCase: 'Other',
+            complexity: 'moderate',
+            styleSelection: 'Custom',
+            projectType: explicitTemplate.projectType,
+        };
+        logger.info('Selected explicit template', { selectedTemplate: explicitTemplate.name });
+        return {
+            templateDetails: templateDetailsResponse.templateDetails,
+            selection,
+            projectType: explicitTemplate.projectType,
+        };
     }
         
     const analyzeQueryResponse = await selectTemplate({
