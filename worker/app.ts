@@ -9,6 +9,7 @@ import { CsrfService } from './services/csrf/CsrfService';
 import { SecurityError, SecurityErrorType } from 'shared/types/errors';
 import { getGlobalConfigurableSettings } from './config';
 import { AuthConfig, setAuthLevel } from './middleware/auth/routeAuth';
+import { denyFraming } from './utils/frameGuard';
 // import { initHonoSentry } from './observability/sentry';
 
 export function createApp(env: Env): Hono<AppEnv> {
@@ -90,8 +91,8 @@ export function createApp(env: Env): Hono<AppEnv> {
     setupRoutes(app);
 
     // Add not found route to redirect to ASSETS
-    app.notFound((c) => {
-        return c.env.ASSETS.fetch(c.req.raw);
+    app.notFound(async (c) => {
+        return denyFraming(await c.env.ASSETS.fetch(c.req.raw));
     });
     return app;
 }
